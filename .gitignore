@@ -1,0 +1,42 @@
+# Build outputs
+bin/
+obj/
+publish/
+out/
+*.dll
+*.exe
+*.pdb
+*.user
+*.suo
+
+# Visual Studio / Rider
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Logs
+*.log
+logs/
+
+# Secrets
+appsettings.Local.json
+appsettings.*.Production.json
+secrets.json
+*.pfx
+*.p12
+
+# Test results
+TestResults/
+coverage/
+
+# Tools
+.dotnet/
