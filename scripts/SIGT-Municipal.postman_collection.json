@@ -1,0 +1,317 @@
+{
+  "info": {
+    "name": "SIGT-Municipal API",
+    "description": "Colección Postman para la API REST de gestión de trámites municipales. Incluye autenticación JWT automática, listado, CRUD, cambios de estado y estadísticas.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "https://localhost:7243", "type": "string" },
+    { "key": "accessToken", "value": "", "type": "string" },
+    { "key": "refreshToken", "value": "", "type": "string" },
+    { "key": "tramiteId", "value": "1", "type": "string" },
+    { "key": "ciudadanoId", "value": "1", "type": "string" }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "GET Health",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/api/health", "host": ["{{baseUrl}}"], "path": ["api", "health"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "POST Login (admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.succeeded && json.data) {",
+                  "  pm.collectionVariables.set('accessToken', json.data.accessToken);",
+                  "  pm.collectionVariables.set('refreshToken', json.data.refreshToken);",
+                  "  console.log('Token guardado');",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"Admin123!\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/auth/login", "host": ["{{baseUrl}}"], "path": ["api", "auth", "login"] }
+          }
+        },
+        {
+          "name": "POST Login (funcionario)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"username\": \"funcionario\",\n  \"password\": \"Func123!\"\n}" },
+            "url": { "raw": "{{baseUrl}}/api/auth/login", "host": ["{{baseUrl}}"], "path": ["api", "auth", "login"] }
+          }
+        },
+        {
+          "name": "GET Me",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": { "raw": "{{baseUrl}}/api/auth/me", "host": ["{{baseUrl}}"], "path": ["api", "auth", "me"] }
+          }
+        },
+        {
+          "name": "POST Refresh",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}" },
+            "url": { "raw": "{{baseUrl}}/api/auth/refresh", "host": ["{{baseUrl}}"], "path": ["api", "auth", "refresh"] }
+          }
+        },
+        {
+          "name": "POST Logout",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": { "raw": "{{baseUrl}}/api/auth/logout", "host": ["{{baseUrl}}"], "path": ["api", "auth", "logout"] }
+          }
+        },
+        {
+          "name": "POST Register",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"nuevo.user\",\n  \"email\": \"nuevo@sigt.bo\",\n  \"password\": \"Pwd123!Aa\",\n  \"nombreCompleto\": \"Usuario Nuevo\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/auth/register", "host": ["{{baseUrl}}"], "path": ["api", "auth", "register"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Ciudadanos",
+      "item": [
+        {
+          "name": "GET Listado",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/ciudadanos?page=1&size=20&search=",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "ciudadanos"],
+              "query": [{ "key": "page", "value": "1" }, { "key": "size", "value": "20" }, { "key": "search", "value": "" }]
+            }
+          }
+        },
+        {
+          "name": "GET By Id",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/api/ciudadanos/1", "host": ["{{baseUrl}}"], "path": ["api", "ciudadanos", "1"] }
+          }
+        },
+        {
+          "name": "GET By Ci",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/api/ciudadanos/by-ci/1234567", "host": ["{{baseUrl}}"], "path": ["api", "ciudadanos", "by-ci", "1234567"] }
+          }
+        },
+        {
+          "name": "POST Crear",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombreCompleto\": \"Ana Mamani Cruz\",\n  \"ci\": \"7890123\",\n  \"telefono\": \"70456789\",\n  \"email\": \"ana@example.com\",\n  \"direccion\": \"Calle Nueva #101\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/ciudadanos", "host": ["{{baseUrl}}"], "path": ["api", "ciudadanos"] }
+          }
+        },
+        {
+          "name": "PUT Actualizar",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombreCompleto\": \"Ana Mamani Cruz\",\n  \"ci\": \"7890123\",\n  \"telefono\": \"70456789\",\n  \"email\": \"ana@example.com\",\n  \"direccion\": \"Nueva dirección #200\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/ciudadanos/{{ciudadanoId}}", "host": ["{{baseUrl}}"], "path": ["api", "ciudadanos", "{{ciudadanoId}}"] }
+          }
+        },
+        {
+          "name": "DELETE Soft",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": { "raw": "{{baseUrl}}/api/ciudadanos/{{ciudadanoId}}", "host": ["{{baseUrl}}"], "path": ["api", "ciudadanos", "{{ciudadanoId}}"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Trámites",
+      "item": [
+        {
+          "name": "GET Listado paginado",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/api/tramites?page=1&size=10&sortBy=fechaRegistro&sortDirection=desc&search=",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "tramites"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "size", "value": "10" },
+                { "key": "sortBy", "value": "fechaRegistro" },
+                { "key": "sortDirection", "value": "desc" },
+                { "key": "search", "value": "" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET Listado con filtros",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/api/tramites?estado=1&prioridad=3&tipo=4&page=1&size=10",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "tramites"],
+              "query": [
+                { "key": "estado", "value": "1" },
+                { "key": "prioridad", "value": "3" },
+                { "key": "tipo", "value": "4" },
+                { "key": "page", "value": "1" },
+                { "key": "size", "value": "10" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET By Id (con historial)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": { "raw": "{{baseUrl}}/api/tramites/{{tramiteId}}", "host": ["{{baseUrl}}"], "path": ["api", "tramites", "{{tramiteId}}"] }
+          }
+        },
+        {
+          "name": "POST Crear trámite",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ciudadanoId\": 1,\n  \"tipo\": 4,\n  \"descripcion\": \"Poste de luz quemado en la esquina de la Av. Principal, peligro de caída.\",\n  \"prioridad\": 3,\n  \"direccion\": \"Av. Principal esq. Calle 1\",\n  \"telefonoContacto\": \"70123456\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/tramites", "host": ["{{baseUrl}}"], "path": ["api", "tramites"] }
+          }
+        },
+        {
+          "name": "PUT Actualizar",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tipo\": 4,\n  \"descripcion\": \"Poste de luz quemado, ya reportado hace 5 días sin solución.\",\n  \"prioridad\": 3,\n  \"direccion\": \"Av. Principal esq. Calle 1\",\n  \"telefonoContacto\": \"70123456\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/tramites/{{tramiteId}}", "host": ["{{baseUrl}}"], "path": ["api", "tramites", "{{tramiteId}}"] }
+          }
+        },
+        {
+          "name": "PATCH Cambiar estado (Registrado → EnRevision)",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"nuevoEstado\": 2,\n  \"comentario\": \"Asignado para revisión en campo\"\n}" },
+            "url": { "raw": "{{baseUrl}}/api/tramites/{{tramiteId}}/status", "host": ["{{baseUrl}}"], "path": ["api", "tramites", "{{tramiteId}}", "status"] }
+          }
+        },
+        {
+          "name": "PATCH Cambiar estado (EnRevision → EnProceso)",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"nuevoEstado\": 3,\n  \"comentario\": \"Cuadrilla programada para hoy\"\n}" },
+            "url": { "raw": "{{baseUrl}}/api/tramites/{{tramiteId}}/status", "host": ["{{baseUrl}}"], "path": ["api", "tramites", "{{tramiteId}}", "status"] }
+          }
+        },
+        {
+          "name": "PATCH Cambiar estado (EnProceso → Resuelto)",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"nuevoEstado\": 4,\n  \"comentario\": \"Poste reparado y luminaria probada\"\n}" },
+            "url": { "raw": "{{baseUrl}}/api/tramites/{{tramiteId}}/status", "host": ["{{baseUrl}}"], "path": ["api", "tramites", "{{tramiteId}}", "status"] }
+          }
+        },
+        {
+          "name": "PATCH Asignar funcionario",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"funcionarioId\": 2\n}" },
+            "url": { "raw": "{{baseUrl}}/api/tramites/{{tramiteId}}/assign", "host": ["{{baseUrl}}"], "path": ["api", "tramites", "{{tramiteId}}", "assign"] }
+          }
+        },
+        {
+          "name": "GET Historial",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": { "raw": "{{baseUrl}}/api/tramites/{{tramiteId}}/historial", "host": ["{{baseUrl}}"], "path": ["api", "tramites", "{{tramiteId}}", "historial"] }
+          }
+        },
+        {
+          "name": "GET Estados permitidos",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": { "raw": "{{baseUrl}}/api/tramites/{{tramiteId}}/estados-permitidos", "host": ["{{baseUrl}}"], "path": ["api", "tramites", "{{tramiteId}}", "estados-permitidos"] }
+          }
+        },
+        {
+          "name": "GET Estadísticas",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/api/tramites/estadisticas", "host": ["{{baseUrl}}"], "path": ["api", "tramites", "estadisticas"] }
+          }
+        },
+        {
+          "name": "DELETE Soft delete",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": { "raw": "{{baseUrl}}/api/tramites/{{tramiteId}}", "host": ["{{baseUrl}}"], "path": ["api", "tramites", "{{tramiteId}}"] }
+          }
+        }
+      ]
+    }
+  ]
+}
